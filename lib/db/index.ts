@@ -1,6 +1,7 @@
 import "server-only";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { AUTH_STUB_SQL, MIGRATION_SQL } from "./sql-bundle";
 import { env, isDemo } from "@/lib/env";
 
 export type Row = Record<string, any>;
@@ -24,16 +25,36 @@ async function pgliteDriver(): Promise<Driver> {
   const { PGlite } = await import("@electric-sql/pglite");
   // Kept under node_modules/.cache so dev file-watchers ignore it. On serverless hosts it lives in memory.
   const dir = process.env.VERCEL ? "memory://" : process.env.PGLITE_DIR || path.join(process.cwd(), "node_modules", ".cache", "sitewell-pglite");
-  if (!dir.startsWith("memory:")) await mkdir(dir, { recursive: true });
-  const db = new PGlite(dir);
+  let db: InstanceType<typeof PGlite>;
+  if (dir.startsWith("memory:")) {
+    // Worker runtime: no fs, so pass wasm + data inline. Cloudflare Workers
+    // disallow `new WebAssembly.Module(bytes)`, so the wasm arrives as a
+    // pre-compiled module import (uploaded as a wasm part of the Worker).
+    // The specifier is hidden from bundlers so it survives to runtime.
+    const { PGLITE_WASM_B64, PGLITE_DATA_B64 } = await import("./pglite-assets");
+    const toBytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    let wasmModule: WebAssembly.Module | undefined;
+    try {
+      const dynImport = new Function("s", "return import(s)") as (s: string) => Promise<any>;
+      const mod = await dynImport("./pglite.wasm?module");
+      wasmModule = (mod.default ?? mod) as WebAssembly.Module;
+    } catch {
+      wasmModule = new WebAssembly.Module(toBytes(PGLITE_WASM_B64));
+    }
+    const fsBundle = new Blob([toBytes(PGLITE_DATA_B64)]);
+    db = new PGlite("memory://", { fsBundle, wasmModule } as any);
+  } else {
+    await mkdir(dir, { recursive: true });
+    db = new PGlite(dir);
+  }
   await db.waitReady;
   const ready = await db.query<{ ok: boolean }>(
     "select to_regclass('public.profiles') is not null as ok",
   );
   if (!ready.rows[0]?.ok) {
     const root = process.cwd();
-    await db.exec(await readFile(path.join(root, "supabase/local/auth-stub.sql"), "utf8"));
-    await db.exec(await readFile(path.join(root, "supabase/migrations/0001_init.sql"), "utf8"));
+    await db.exec(AUTH_STUB_SQL);
+    await db.exec(MIGRATION_SQL);
     await db.exec(`grant usage on schema public to authenticated;
       grant all on all tables in schema public to authenticated;
       grant usage on all sequences in schema public to authenticated;`);
