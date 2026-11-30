@@ -39,5 +39,14 @@ export function member<C = unknown>(fn: (req: Request, m: NonNullable<Awaited<Re
 /** Same-origin check for state-changing public endpoints (CSRF defense in depth). */
 export function sameOrigin(req: Request) {
   const o = req.headers.get("origin");
-  return !o || o === new URL(req.url).origin || o === process.env.NEXT_PUBLIC_SITE_URL;
+  if (!o) return true;
+  // Compare hosts, not full origins: behind a TLS-terminating proxy (Render,
+  // Cloudflare) req.url can carry http:// or an internal host while the
+  // browser's Origin stays the public https:// one.
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || new URL(req.url).host;
+  try {
+    return new URL(o).host === host || o === process.env.NEXT_PUBLIC_SITE_URL;
+  } catch {
+    return false;
+  }
 }
