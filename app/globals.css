@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@custom-variant light (&:where([data-theme=light], [data-theme=light] *));
+
+/* ---------- Design tokens. Components use only these. ---------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --raise: #0d0c12;
+  --text: #f3f1f8;
+  --text-2: #b9b5c8;
+  --text-3: #8d88a0;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --gold: #e7b85c;          /* value, the fix, primary action */
+  --gold-hi: #f7d996;
+  --on-gold: #1b1304;
+  --violet: #a594ff;        /* diagnosis, scanning, focus */
+  --violet-deep: #5b3fe0;
+  --on-violet: #0d0726;
+  --glass-top: rgb(255 255 255 / 0.11);
+  --glass-bottom: rgb(255 255 255 / 0.035);
+  --glass-edge: rgb(255 255 255 / 0.13);
+  --glass-spec: rgb(255 255 255 / 0.28);
+  --shadow-float-v: 0 30px 80px -30px rgb(0 0 0 / 0.9), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --sev-critical: #ff6b81;
+  --sev-high: #ff9a52;
+  --sev-medium: #f2d16b;
+  --sev-low: #8fb6ff;
+  --ok: #5fe0aa;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --raise: #f1efea;
+  --text: #13111a;
+  --text-2: #4a4658;
+  --text-3: #625d73;
+  --line: rgb(19 17 26 / 0.1);
+  --line-strong: rgb(19 17 26 / 0.2);
+  --gold: #8a5a00;
+  --gold-hi: #e7b85c;
+  --on-gold: #ffffff;
+  --violet: #5b3fe0;
+  --violet-deep: #3d22c4;
+  --on-violet: #ffffff;
+  --glass-top: rgb(255 255 255 / 0.78);
+  --glass-bottom: rgb(255 255 255 / 0.55);
+  --glass-edge: rgb(19 17 26 / 0.08);
+  --glass-spec: rgb(255 255 255 / 0.95);
+  --shadow-float-v: 0 30px 70px -30px rgb(40 30 80 / 0.35), 0 8px 20px -12px rgb(40 30 80 / 0.2);
+  --sev-critical: #c4203f;
+  --sev-high: #b4530a;
+  --sev-medium: #8a6a00;
+  --sev-low: #2459c7;
+  --ok: #0f7a4f;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-raise: var(--raise);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-gold: var(--gold);
+  --color-gold-hi: var(--gold-hi);
+  --color-on-gold: var(--on-gold);
+  --color-violet: var(--violet);
+  --color-violet-deep: var(--violet-deep);
+  --color-on-violet: var(--on-violet);
+  --color-critical: var(--sev-critical);
+  --color-high: var(--sev-high);
+  --color-medium: var(--sev-medium);
+  --color-low: var(--sev-low);
+  --color-ok: var(--ok);
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-*: initial;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+
+  /* Type scale: minor third steps for UI, fluid for display. */
+  --text-*: initial;
+  --text-xs: 0.75rem;     --text-xs--line-height: 1.1rem;
+  --text-sm: 0.875rem;    --text-sm--line-height: 1.3rem;
+  --text-base: 1rem;      --text-base--line-height: 1.55rem;
+  --text-lg: 1.2rem;      --text-lg--line-height: 1.7rem;
+  --text-xl: 1.44rem;     --text-xl--line-height: 1.85rem;
+  --text-2xl: 1.728rem;   --text-2xl--line-height: 2.1rem;
+  --text-3xl: 2.488rem;   --text-3xl--line-height: 2.6rem;
+  --text-display: clamp(2.75rem, 7.5vw + 1rem, 6rem); --text-display--line-height: 0.94;
+  --text-score: clamp(4.5rem, 20vw, 10rem); --text-score--line-height: 0.85;
+
+  --radius-*: initial;
+  --radius-chip: 999px;
+  --radius-control: 12px;
+  --radius-panel: 22px;
+  --radius-sheet: 32px;
+
+  --shadow-*: initial;
+  --shadow-float: var(--shadow-float-v);
+  --shadow-gold: 0 10px 40px -12px rgb(231 184 92 / 0.55);
+  --shadow-violet: 0 10px 40px -12px rgb(165 148 255 / 0.5);
+
+  --blur-*: initial;
+  --blur-glass: 22px;
+  --blur-heavy: 44px;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001);
+
+  --animate-*: initial;
+  --animate-scan: scan 1.6s var(--ease-out) infinite;
+  --animate-pulse-ring: pulse-ring 2.4s var(--ease-out) infinite;
+}
+
+@keyframes scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes pulse-ring { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(1.6); opacity: 0; } }
+
+/* ---------- Liquid glass: only for layers that float over content ---------- */
+@utility glass {
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(180%);
+  backdrop-filter: blur(var(--blur-glass)) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-spec), inset 0 -1px 0 rgb(255 255 255 / 0.04), var(--shadow-float-v);
+}
+@utility glass-heavy {
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  -webkit-backdrop-filter: blur(var(--blur-heavy)) saturate(190%);
+  backdrop-filter: blur(var(--blur-heavy)) saturate(190%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-spec), var(--shadow-float-v);
+}
+/* Specular rim: a thin light-catching edge, brighter top-left, violet tint bottom-right. */
+@utility rim {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.55), transparent 32%, transparent 70%, rgb(165 148 255 / 0.4));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+/* iPhone-camera photo treatment: natural warmth and fine grain. Never generated imagery. */
+@utility photo {
+  position: relative;
+  overflow: hidden;
+  & img { filter: saturate(1.04) contrast(1.03) sepia(0.06); }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+}
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
+@utility pt-safe { padding-top: max(env(safe-area-inset-top), 0.5rem); }
+
+@layer base {
+  html { background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+  body { font-family: var(--font-sans); font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+  ::selection { background: var(--violet); color: var(--on-violet); }
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
+  p { text-wrap: pretty; }
+  button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+  input, textarea, select { font: inherit; color: inherit; }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  html, [data-theme] { --bg: #fff; --text: #111; --text-2: #333; --text-3: #555; --line: #ddd; --gold: #7a5000; --violet: #4b2fd0; }
+  .no-print { display: none !important; }
+  .glass, .glass-heavy { background: none !important; box-shadow: none !important; backdrop-filter: none !important; border: 1px solid #ddd !important; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,33 @@
+# Nightly encrypted Postgres backup. Supabase's free tier has no downloadable backups, so we make our own.
+# Secrets: DATABASE_URL_DIRECT (Session pooler or direct connection, port 5432) and BACKUP_PASSPHRASE.
+name: Daily database backup
+on:
+  schedule: [{ cron: "17 6 * * *" }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install Postgres client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16 || sudo apt-get install -y -qq postgresql-client
+      - name: Dump and encrypt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y-%m-%dT%H%MZ)
+          pg_dump "$DATABASE_URL" --schema=public --schema=auth --no-owner --no-privileges --format=custom --file=sitewell.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" --symmetric --cipher-algo AES256 \
+              --output "sitewell-$STAMP.dump.gpg" sitewell.dump
+          rm sitewell.dump
+          sha256sum sitewell-*.dump.gpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sitewell-db-backup
+          path: sitewell-*.dump.gpg
+          retention-days: 30

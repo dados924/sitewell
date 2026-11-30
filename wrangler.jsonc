@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sitewell",
+  "compatibility_date": "2026-11-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": ".open-next/worker.js",
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://sitewell.mohre-apps.workers.dev",
+    "PGLITE_DIR": "memory://",
+    "OSM_CONTACT_EMAIL": "mohreinstinct@gmail.com"
+  }
+}
