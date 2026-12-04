@@ -107,3 +107,7 @@ See [SECURITY.md](SECURITY.md) for the checklist and how to report a vulnerabili
 ## License
 
 Add the license you want (MIT is a common choice for open tools).
+
+## License
+
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
